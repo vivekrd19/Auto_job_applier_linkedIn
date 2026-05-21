@@ -8,7 +8,25 @@ logs
 
 old
 
-secrets.py
-config/personals.py
 .venv
 apikeys.py
+
+# Secrets — never commit real credentials. Use .example templates instead.
+.env
+config/secrets.py
+config/personals.py
+config/platforms.py
+config/questions.py
+secrets.py
+
+# Per-user profiles (keep the sanitized example template only)
+profiles/*
+!profiles/example/
+!profiles/.gitkeep
+
+# Claude Code
+.experiments/
+.screenshots/
+.claude/docs/last-handoff.md
+.claude/settings.local.json
+.code-review-graph/

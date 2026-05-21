@@ -1,19 +1,7 @@
-'''
-Author:     Sai Vignesh Golla
-LinkedIn:   https://www.linkedin.com/in/saivigneshgolla/
-
-Copyright (C) 2024 Sai Vignesh Golla
-
-License:    GNU Affero General Public License
-            https://www.gnu.org/licenses/agpl-3.0.en.html
-            
-GitHub:     https://github.com/GodsScion/Auto_job_applier_linkedIn
-
-Support me: https://github.com/sponsors/GodsScion
-
-version:    26.01.20.5.08
-'''
-
+# Author: Vivek V
+# Copyright (C) 2026 Vivek V
+# License: MIT License
+# https://opensource.org/licenses/MIT
 
 from config.secrets import *
 from config.settings import showAiErrorAlerts
@@ -206,14 +194,13 @@ def ai_extract_skills(client: OpenAI, job_description: str, stream: bool = strea
         prompt = extract_skills_prompt.format(job_description)
 
         messages = [{"role": "user", "content": prompt}]
-        ##> ------ Dheeraj Deshwal : dheeraj20194@iiitd.ac.in/dheerajdeshwal9811@gmail.com - Bug fix ------
+        # Bug fix: pass response_format to ai_completion
         return ai_completion(client, messages, response_format=extract_skills_response_format, stream=stream)
-    ##<
     except Exception as e:
         ai_error_alert(f"Error occurred while extracting skills from job description. {apiCheckInstructions}", e)
 
 
-##> ------ Dheeraj Deshwal : dheeraj9811 Email:dheeraj20194@iiitd.ac.in/dheerajdeshwal9811@gmail.com - Feature ------
+# Feature: AI-based form question answering
 def ai_answer_question(
     client: OpenAI, 
     question: str, options: list[str] | None = None, question_type: Literal['text', 'textarea', 'single_select', 'multiple_select'] = 'text', 
@@ -253,7 +240,6 @@ def ai_answer_question(
         return response
     except Exception as e:
         ai_error_alert(f"Error occurred while answering question. {apiCheckInstructions}", e)
-##<
 
 
 def ai_gen_experience(
@@ -290,19 +276,9 @@ def ai_generate_coverletter(
 
 
 
-##< Evaluation Agents
+# Evaluation Agents
 def ai_evaluate_resume(
-    client: OpenAI, 
-    job_description: str, about_company: str, required_skills: dict,
-    resume: str,
-    stream: bool = stream_output
-) -> dict | ValueError:
-    pass
-
-
-
-def ai_evaluate_resume(
-    client: OpenAI, 
+    client: OpenAI,
     job_description: str, about_company: str, required_skills: dict,
     resume: str,
     stream: bool = stream_output

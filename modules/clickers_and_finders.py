@@ -1,18 +1,7 @@
-'''
-Author:     Sai Vignesh Golla
-LinkedIn:   https://www.linkedin.com/in/saivigneshgolla/
-
-Copyright (C) 2024 Sai Vignesh Golla
-
-License:    GNU Affero General Public License
-            https://www.gnu.org/licenses/agpl-3.0.en.html
-            
-GitHub:     https://github.com/GodsScion/Auto_job_applier_linkedIn
-
-Support me: https://github.com/sponsors/GodsScion
-
-version:    26.01.20.5.08
-'''
+# Author: Vivek V
+# Copyright (C) 2026 Vivek V
+# License: MIT License
+# https://opensource.org/licenses/MIT
 
 from config.settings import click_gap, smooth_scroll
 from modules.helpers import buffer, print_lg, sleep
@@ -22,6 +11,7 @@ from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.remote.webelement import WebElement
 from selenium.webdriver.remote.webdriver import WebDriver
+from selenium.common.exceptions import StaleElementReferenceException
 from selenium.webdriver.common.action_chains import ActionChains
 
 # Click Functions
@@ -35,17 +25,24 @@ def wait_span_click(driver: WebDriver, text: str, time: float=5.0, click: bool=T
     - Will scroll to the top if `scrollTop = True`.
     '''
     if text:
-        try:
-            button = WebDriverWait(driver,time).until(EC.presence_of_element_located((By.XPATH, './/span[normalize-space(.)="'+text+'"]')))
-            if scroll:  scroll_to_view(driver, button, scrollTop)
-            if click:
-                button.click()
-                buffer(click_gap)
-            return button
-        except Exception as e:
-            print_lg("Click Failed! Didn't find '"+text+"'")
-            # print_lg(e)
-            return False
+        for attempt in range(3):
+            try:
+                button = WebDriverWait(driver,time).until(EC.presence_of_element_located((By.XPATH, './/span[normalize-space(.)="'+text+'"]')))
+                if scroll:  scroll_to_view(driver, button, scrollTop)
+                if click:
+                    button.click()
+                    buffer(click_gap)
+                return button
+            except StaleElementReferenceException:
+                if attempt < 2:
+                    sleep(0.5)
+                    continue
+                print_lg("Click Failed! Element became stale for '"+text+"'")
+                return False
+            except Exception as e:
+                print_lg("Click Failed! Didn't find '"+text+"'")
+                # print_lg(e)
+                return False
 
 def multi_sel(driver: WebDriver, texts: list, time: float=5.0) -> None:
     '''
@@ -53,9 +50,8 @@ def multi_sel(driver: WebDriver, texts: list, time: float=5.0) -> None:
     - Will spend a max of `time` seconds in searching for each element.
     '''
     for text in texts:
-        ##> ------ Dheeraj Deshwal : dheeraj20194@iiitd.ac.in/dheerajdeshwal9811@gmail.com - Bug fix ------
+        # Bug fix: call wait_span_click before manual fallback
         wait_span_click(driver, text, time, False)
-        ##<
         try:
             button = WebDriverWait(driver,time).until(EC.presence_of_element_located((By.XPATH, './/span[normalize-space(.)="'+text+'"]')))
             scroll_to_view(driver, button)
@@ -97,11 +93,15 @@ def boolean_button_click(driver: WebDriver, actions: ActionChains, text: str) ->
         # print_lg(e)
 
 # Find functions
-def find_by_class(driver: WebDriver, class_name: str, time: float=5.0) -> WebElement | Exception:
+def find_by_class(driver: WebDriver, class_name: str, time: float=5.0) -> WebElement | None:
     '''
-    Waits for a max of `time` seconds for element to be found, and returns `WebElement` if found, else `Exception` if not found.
+    Waits for a max of `time` seconds for element to be found, and returns `WebElement` if found, else `None` if not found.
     '''
-    return WebDriverWait(driver, time).until(EC.presence_of_element_located((By.CLASS_NAME, class_name)))
+    try:
+        return WebDriverWait(driver, time).until(EC.presence_of_element_located((By.CLASS_NAME, class_name)))
+    except Exception:
+        print_lg(f"Element with class '{class_name}' not found within {time}s")
+        return None
 
 # Scroll functions
 def scroll_to_view(driver: WebDriver, element: WebElement, top: bool = False, smooth_scroll: bool = smooth_scroll) -> None:

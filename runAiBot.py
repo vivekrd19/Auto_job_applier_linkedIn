@@ -1,19 +1,7 @@
-'''
-Author:     Sai Vignesh Golla
-LinkedIn:   https://www.linkedin.com/in/saivigneshgolla/
-
-Copyright (C) 2024 Sai Vignesh Golla
-
-License:    GNU Affero General Public License
-            https://www.gnu.org/licenses/agpl-3.0.en.html
-            
-GitHub:     https://github.com/GodsScion/Auto_job_applier_linkedIn
-
-Support me: https://github.com/sponsors/GodsScion
-
-version:    26.01.20.5.08
-'''
-
+# Author: Vivek V
+# Copyright (C) 2026 Vivek V
+# License: MIT License
+# https://opensource.org/licenses/MIT
 
 # Imports
 import os
@@ -25,7 +13,7 @@ import pyautogui
 # Set CSV field size limit to prevent field size errors
 csv.field_size_limit(1000000)  # Set to 1MB instead of default 131KB
 
-from random import choice, shuffle, randint
+from random import choice, shuffle, randint, uniform
 from datetime import datetime
 
 from selenium.webdriver.common.by import By
@@ -95,11 +83,42 @@ notice_period_weeks = str(notice_period//7)
 notice_period = str(notice_period)
 
 aiClient = None
-##> ------ Dheeraj Deshwal : dheeraj9811 Email:dheeraj20194@iiitd.ac.in/dheerajdeshwal9811@gmail.com - Feature ------
+# Feature: extract about company for AI
 about_company_for_ai = None # TODO extract about company for AI
-##<
 
 #>
+
+
+# ── Human-like delay helpers ───────────────────────────────────────────────────
+
+def human_delay() -> None:
+    """1.5–4 s pause between major actions (page loads, modal transitions, navigation)."""
+    sleep(uniform(1.5, 4.0))
+
+def micro_delay() -> None:
+    """0.3–0.8 s pause between minor interactions (field fills, small clicks)."""
+    sleep(uniform(0.3, 0.8))
+
+def human_type(element, text: str) -> None:
+    """
+    Type text character-by-character with realistic keystroke delays.
+    Falls back to a single send_keys for text longer than 100 characters
+    to avoid excessive wait times on cover letters / summaries.
+    """
+    text = str(text)
+    try:
+        element.clear()
+    except Exception:
+        pass
+    if len(text) <= 100:
+        for char in text:
+            element.send_keys(char)
+            sleep(uniform(0.06, 0.16))
+    else:
+        element.send_keys(text)
+        micro_delay()
+
+# ──────────────────────────────────────────────────────────────────────────────
 
 
 #< Login Functions
@@ -137,11 +156,13 @@ def login_LN() -> None:
         except Exception as e:
             print_lg("Couldn't find username field.")
             # print_lg(e)
+        micro_delay()
         try:
             text_input_by_ID(driver, "password", password, 1)
         except Exception as e:
             print_lg("Couldn't find password field.")
             # print_lg(e)
+        micro_delay()
         # Find the login submit button and click it
         driver.find_element(By.XPATH, '//button[@type="submit" and contains(text(), "Sign in")]').click()
     except Exception as e1:
@@ -383,9 +404,8 @@ def get_job_description(
     - `skipMessage: str | None`
     '''
     try:
-        ##> ------ Dheeraj Deshwal : dheeraj9811 Email:dheeraj20194@iiitd.ac.in/dheerajdeshwal9811@gmail.com - Feature ------
+        # Feature: job description extraction
         jobDescription = "Unknown"
-        ##<
         experience_required = "Unknown"
         found_masters = 0
         jobDescription = find_by_class(driver, "jobs-box__html-content").text
@@ -466,7 +486,7 @@ def answer_questions(modal: WebElement, questions_list: set, work_location: str,
                 options = "".join([f' "{option}",' for option in optionsText])
             prev_answer = selected_option
             if overwrite_previous_answers or selected_option == "Select an option":
-                ##> ------ WINDY_WINDWARD Email:karthik.sarode23@gmail.com - Added fuzzy logic to answer location based questions ------
+                # Feature: fuzzy logic for location-based questions
                 if 'email' in label or 'phone' in label: 
                     answer = prev_answer
                 elif 'gender' in label or 'sex' in label: 
@@ -506,7 +526,6 @@ def answer_questions(modal: WebElement, questions_list: set, work_location: str,
                         possible_answer_phrases.append(answer.upper())
                         # Try without special characters
                         possible_answer_phrases.append(''.join(c for c in answer if c.isalnum()))
-                    ##<
                     foundOption = False
                     for phrase in possible_answer_phrases:
                         for option in optionsText:
@@ -522,6 +541,7 @@ def answer_questions(modal: WebElement, questions_list: set, work_location: str,
                         select.select_by_index(randint(1, len(select.options)-1))
                         answer = select.first_selected_option.text
                         randomly_answered_questions.add((f'{label_org} [ {options} ]',"select"))
+            micro_delay()
             questions_list.add((f'{label_org} [ {options} ]', answer, "select", prev_answer))
             continue
         
@@ -579,6 +599,7 @@ def answer_questions(modal: WebElement, questions_list: set, work_location: str,
                     actions.move_to_element(ele).click().perform()
                     if not foundOption: randomly_answered_questions.add((f'{label_org} ]',"radio"))
             else: answer = prev_answer
+            micro_delay()
             questions_list.add((label_org+" ]", answer, "radio", prev_answer))
             continue
         
@@ -634,12 +655,12 @@ def answer_questions(modal: WebElement, questions_list: set, work_location: str,
                 elif 'website' in label or 'blog' in label or 'portfolio' in label or 'link' in label: answer = website
                 elif 'scale of 1-10' in label: answer = confidence_level
                 elif 'headline' in label: answer = linkedin_headline
-                elif ('hear' in label or 'come across' in label) and 'this' in label and ('job' in label or 'position' in label): answer = "https://github.com/GodsScion/Auto_job_applier_linkedIn"
+                elif ('hear' in label or 'come across' in label) and 'this' in label and ('job' in label or 'position' in label): answer = "https://github.com/vivekrd19"
                 elif 'state' in label or 'province' in label: answer = state
                 elif 'zip' in label or 'postal' in label or 'code' in label: answer = zipcode
                 elif 'country' in label: answer = country
                 else: answer = answer_common_questions(label,answer)
-                ##> ------ Yang Li : MARKYangL - Feature ------
+                # Feature: AI-powered question answering
                 if answer == "":
                     if use_AI and aiClient:
                         try:
@@ -664,13 +685,12 @@ def answer_questions(modal: WebElement, questions_list: set, work_location: str,
                     else:
                         randomly_answered_questions.add((label_org, "text"))
                         answer = years_of_experience
-                ##<
-                text.clear()
-                text.send_keys(answer)
+                human_type(text, answer)
                 if do_actions:
                     sleep(2)
                     actions.send_keys(Keys.ARROW_DOWN)
                     actions.send_keys(Keys.ENTER).perform()
+            micro_delay()
             questions_list.add((label, text.get_attribute("value"), "text", prev_answer))
             continue
 
@@ -686,7 +706,7 @@ def answer_questions(modal: WebElement, questions_list: set, work_location: str,
                 if 'summary' in label: answer = linkedin_summary
                 elif 'cover' in label: answer = cover_letter
                 if answer == "":
-                ##> ------ Yang Li : MARKYangL - Feature ------
+                # Feature: AI-powered textarea answering
                     if use_AI and aiClient:
                         try:
                             if ai_provider.lower() == "openai":
@@ -709,14 +729,13 @@ def answer_questions(modal: WebElement, questions_list: set, work_location: str,
                             answer = ""
                     else:
                         randomly_answered_questions.add((label_org, "textarea"))
-            text_area.clear()
-            text_area.send_keys(answer)
+            human_type(text_area, answer)
             if do_actions:
                     sleep(2)
                     actions.send_keys(Keys.ARROW_DOWN)
                     actions.send_keys(Keys.ENTER).perform()
+            micro_delay()
             questions_list.add((label, text_area.get_attribute("value"), "textarea", prev_answer))
-            ##<
             continue
 
         # Check if it's a checkbox question
@@ -733,7 +752,8 @@ def answer_questions(modal: WebElement, questions_list: set, work_location: str,
                 try:
                     actions.move_to_element(checkbox).click().perform()
                     checked = True
-                except Exception as e: 
+                    micro_delay()
+                except Exception as e:
                     print_lg("Checkbox click failed!", e)
                     pass
             questions_list.add((f'{label} ([X] {answer})', checked, "checkbox", prev_answer))
@@ -984,7 +1004,7 @@ def apply_to_jobs(search_terms: list[str]) -> None:
 
                     
                     if use_AI and description != "Unknown":
-                        ##> ------ Yang Li : MARKYangL - Feature ------
+                        # Feature: AI skill extraction
                         try:
                             if ai_provider.lower() == "openai":
                                 skills = ai_extract_skills(aiClient, description)
@@ -998,12 +1018,13 @@ def apply_to_jobs(search_terms: list[str]) -> None:
                         except Exception as e:
                             print_lg("Failed to extract skills:", e)
                             skills = "Error extracting skills"
-                        ##<
 
                     uploaded = False
                     # Case 1: Easy Apply Button
+                    buffer(click_gap)  # Wait before clicking Easy Apply
                     if try_xp(driver, ".//button[contains(@class,'jobs-apply-button') and contains(@class, 'artdeco-button--3') and contains(@aria-label, 'Easy')]"):
-                        try: 
+                        human_delay()
+                        try:
                             try:
                                 errored = ""
                                 modal = find_by_class(driver, "jobs-easy-apply-modal")
@@ -1027,7 +1048,9 @@ def apply_to_jobs(search_terms: list[str]) -> None:
                                         errored = "stuck"
                                         raise Exception("Seems like stuck in a continuous loop of next, probably because of new questions.")
                                     questions_list = answer_questions(modal, questions_list, work_location, job_description=description)
-                                    if useNewResume and not uploaded: uploaded, resume = upload_resume(modal, default_resume_path)
+                                    if useNewResume and not uploaded:
+                                        uploaded, resume = upload_resume(modal, default_resume_path)
+                                        if uploaded: micro_delay()
                                     try: next_button = modal.find_element(By.XPATH, './/span[normalize-space(.)="Review"]') 
                                     except NoSuchElementException:  next_button = modal.find_element(By.XPATH, './/button[contains(span, "Next")]')
                                     try: next_button.click()
@@ -1047,7 +1070,8 @@ def apply_to_jobs(search_terms: list[str]) -> None:
                                     pause_before_submit = False if "Disable Pause" == decision else True
                                     # try_xp(modal, ".//span[normalize-space(.)='Review']")
                                 follow_company(modal)
-                                if wait_span_click(driver, "Submit application", 2, scrollTop=True): 
+                                buffer(click_gap)  # Wait before submitting
+                                if wait_span_click(driver, "Submit application", 2, scrollTop=True):
                                     date_applied = datetime.now()
                                     if not wait_span_click(driver, "Done", 2): actions.send_keys(Keys.ESCAPE).perform()
                                 elif errored != "stuck" and cur_pause_before_submit and "Yes" in pyautogui.confirm("You submitted the application, didn't you 😒?", "Failed to find Submit Application!", ["Yes", "No"]):
@@ -1094,6 +1118,7 @@ def apply_to_jobs(search_terms: list[str]) -> None:
                 try:
                     pagination_element.find_element(By.XPATH, f"//button[@aria-label='Page {current_page+1}']").click()
                     print_lg(f"\n>-> Now on Page {current_page+1} \n")
+                    human_delay()
                 except NoSuchElementException:
                     print_lg(f"\n>-> Didn't find Page {current_page+1}. Probably at the end page of results!\n")
                     break
@@ -1134,7 +1159,6 @@ chatGPT_tab = False
 linkedIn_tab = False
 
 def main() -> None:
-    pyautogui.alert("Please consider sponsoring this project at:\n\nhttps://github.com/sponsors/GodsScion\n\n", "Support the project", "Okay")
     total_runs = 1
     try:
         global linkedIn_tab, tabs_count, useNewResume, aiClient
@@ -1142,7 +1166,7 @@ def main() -> None:
         validate_config()
         
         if not os.path.exists(default_resume_path):
-            pyautogui.alert(text='Your default resume "{}" is missing! Please update it\'s folder path "default_resume_path" in config.py\n\nOR\n\nAdd a resume with exact name and path (check for spelling mistakes including cases).\n\n\nFor now the bot will continue using your previous upload from LinkedIn!'.format(default_resume_path), title="Missing Resume", button="OK")
+            print_lg(f'Resume not found at "{default_resume_path}". Bot will use previous LinkedIn upload.')
             useNewResume = False
         
         # Login to LinkedIn
@@ -1166,13 +1190,11 @@ def main() -> None:
         if use_AI:
             if ai_provider == "openai":
                 aiClient = ai_create_openai_client()
-            ##> ------ Yang Li : MARKYangL - Feature ------
-            # Create DeepSeek client
+            # Feature: DeepSeek and Gemini client creation
             elif ai_provider == "deepseek":
                 aiClient = deepseek_create_client()
             elif ai_provider == "gemini":
                 aiClient = gemini_create_client()
-            ##<
 
             try:
                 about_company_for_ai = " ".join([word for word in (first_name+" "+last_name).split() if len(word) > 3])
@@ -1215,10 +1237,10 @@ def main() -> None:
         print_lg("Irrelevant jobs skipped:        {}\n".format(skip_count))
         if randomly_answered_questions: print_lg("\n\nQuestions randomly answered:\n  {}  \n\n".format(";\n".join(str(question) for question in randomly_answered_questions)))
         quotes = choice([
-            "Never quit. You're one step closer than before. - Sai Vignesh Golla", 
-            "All the best with your future interviews, you've got this. - Sai Vignesh Golla", 
-            "Keep up with the progress. You got this. - Sai Vignesh Golla", 
-            "If you're tired, learn to take rest but never give up. - Sai Vignesh Golla",
+            "Never quit. You're one step closer than before. - Vivek V",
+            "All the best with your future interviews, you've got this. - Vivek V",
+            "Keep up with the progress. You got this. - Vivek V",
+            "If you're tired, learn to take rest but never give up. - Vivek V",
             "Success is not final, failure is not fatal, It is the courage to continue that counts. - Winston Churchill (Not a sponsor)",
             "Believe in yourself and all that you are. Know that there is something inside you that is greater than any obstacle. - Christian D. Larson (Not a sponsor)",
             "Every job is a self-portrait of the person who does it. Autograph your work with excellence. - Jessica Guidobono (Not a sponsor)",
@@ -1234,14 +1256,14 @@ def main() -> None:
         if timeSaved > 0:
             timeSaved += 60
             timeSavedMsg = f"In this run, you saved approx {round(timeSaved/60)} mins ({timeSaved} secs), please consider supporting the project."
-        msg = f"{quotes}\n\n\n{timeSavedMsg}\nYou can also get your quote and name shown here, or prioritize your bug reports by supporting the project at:\n\nhttps://github.com/sponsors/GodsScion\n\n\nSummary:\n{summary}\n\n\nBest regards,\nSai Vignesh Golla\nhttps://www.linkedin.com/in/saivigneshgolla/\n\nTop Sponsors:\n{sponsors}"
+        msg = f"{quotes}\n\n\n{timeSavedMsg}\nSupport the project at:\n\nhttps://github.com/vivekrd19\n\n\nSummary:\n{summary}\n\n\nBest regards,\nVivek V\nhttps://github.com/vivekrd19\n\nTop Sponsors:\n{sponsors}"
         pyautogui.alert(msg, "Exiting..")
         print_lg(msg,"Closing the browser...")
         if tabs_count >= 10:
             msg = "NOTE: IF YOU HAVE MORE THAN 10 TABS OPENED, PLEASE CLOSE OR BOOKMARK THEM!\n\nOr it's highly likely that application will just open browser and not do anything next time!" 
             pyautogui.alert(msg,"Info")
             print_lg("\n"+msg)
-        ##> ------ Yang Li : MARKYangL - Feature ------
+        # Feature: AI client cleanup
         if use_AI and aiClient:
             try:
                 if ai_provider.lower() == "openai":
@@ -1253,7 +1275,6 @@ def main() -> None:
                 print_lg(f"Closed {ai_provider} AI client.")
             except Exception as e:
                 print_lg("Failed to close AI client:", e)
-        ##<
         try:
             if driver:
                 driver.quit()

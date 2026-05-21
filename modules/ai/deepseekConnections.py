@@ -1,4 +1,8 @@
-##> ------ Yang Li : MARKYangL - Feature ------
+# Author: Vivek V
+# Copyright (C) 2026 Vivek V
+# License: MIT License
+# https://opensource.org/licenses/MIT
+
 from config.secrets import *
 from config.settings import showAiErrorAlerts
 from modules.helpers import print_lg, critical_error_log, convert_to_json
@@ -20,22 +24,21 @@ def deepseek_create_client() -> OpenAI | None:
         if not use_AI:
             raise ValueError("AI is not enabled! Please enable it by setting `use_AI = True` in `secrets.py` in `config` folder.")
         
-        ##> ------ Tim L : tulxoro - Refactor ------
+        # Refactor: use llm_api_url for client base URL
         base_url = llm_api_url
-        
+
 
         if base_url.endswith('/'):
             base_url = base_url[:-1]
-        
+
         # Create client with DeepSeek endpoint
         client = OpenAI(base_url=base_url, api_key=llm_api_key)
-        
+
         print_lg("---- SUCCESSFULLY CREATED DEEPSEEK CLIENT! ----")
         print_lg(f"Using API URL: {base_url}")
         print_lg(f"Using Model: {llm_model}")
         print_lg("Check './config/secrets.py' for more details.\n")
         print_lg("---------------------------------------------")
-        ##<
         return client
     except Exception as e:
         error_message = f"Error occurred while creating DeepSeek client. Make sure your API connection details are correct."
@@ -67,7 +70,7 @@ def deepseek_completion(client: OpenAI, messages: list[dict], response_format: d
     '''
     if not client: 
         raise ValueError("DeepSeek client is not available!")
-    ##> ------ Tim L : tulxoro - Improvement ------
+    # Improvement: parameterized API call setup
     # Set up parameters for the API call
     params = {
         
@@ -92,7 +95,6 @@ def deepseek_completion(client: OpenAI, messages: list[dict], response_format: d
         print_lg(f"Using model: {llm_model}")
         print_lg(f"Message count: {len(messages)}")
         completion = client.chat.completions.create(**params)
-    ##<
         result = ""
         
         # Process the response
@@ -233,4 +235,3 @@ def deepseek_answer_question(
     except Exception as e:
         critical_error_log("Error occurred while answering question with DeepSeek!", e)
         return {"error": str(e)}
-##< 

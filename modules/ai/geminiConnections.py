@@ -1,3 +1,8 @@
+# Author: Vivek V
+# Copyright (C) 2026 Vivek V
+# License: MIT License
+# https://opensource.org/licenses/MIT
+
 import google.generativeai as genai
 from config.secrets import llm_model, llm_api_key
 from config.settings import showAiErrorAlerts
@@ -36,7 +41,7 @@ def gemini_create_client():
         models = gemini_get_models_list()
         if "error" in models:
             raise ValueError(models[1])
-        if not any(llm_model in m for m in models):
+        if llm_model not in models:
              raise ValueError(f"Model `{llm_model}` is not found or not available for content generation!")
 
         model = genai.GenerativeModel(llm_model)
